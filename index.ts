@@ -475,9 +475,7 @@ if (isMainModule()) {
           // to ensure complete isolation. A single instance would cause request ID collisions
           // when multiple clients connect concurrently.
           if (
-            !req.get("Authorization") ||
-            !req.get("Authorization")?.startsWith("Bearer ") ||
-            !req.get("Authorization")?.endsWith(REMOTE_SECRET_KEY)
+            req.get("Authorization") !== `Bearer ${REMOTE_SECRET_KEY}`
           ) {
             console.error("Missing or invalid Authorization header");
             res.status(401).json({
@@ -549,13 +547,13 @@ if (isMainModule()) {
         });
 
         // Start the server
-        app.listen(PORT, (error) => {
+        app.listen(Number(PORT), "127.0.0.1", (error) => {
           if (error) {
             console.error("Failed to start server:", error);
             process.exit(1);
           }
           console.log(
-            `MCP Stateless Streamable HTTP Server listening on port ${PORT}`,
+            `MCP Stateless Streamable HTTP Server listening on port ${PORT} (127.0.0.1)`,
           );
         });
       } else {
