@@ -90,6 +90,25 @@ describe("Remote MCP HTTP mode — parallel /mcp requests", () => {
     return { status: res.status, text: await res.text() };
   }
 
+  it.each([undefined, "Bearer wrong-token", `Bearer prefix-${SECRET}`, `Bearer ${SECRET}-suffix`])(
+    "rejects missing or invalid authorization (%s)",
+    async (authorization) => {
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+        Accept: "application/json, text/event-stream",
+      };
+      if (authorization !== undefined) headers.Authorization = authorization;
+      const response = await fetch(SERVER_URL, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ jsonrpc: "2.0", id: 99, method: "tools/list" }),
+        signal: AbortSignal.timeout(5000),
+      });
+      expect(response.status).toBe(401);
+      await response.text();
+    },
+  );
+
   // Regression test for the bug where two parallel POST /mcp requests share
   // the module-level Server instance: the first response's res.on("close")
   // handler calls server.close() on the shared Server, severing every other
